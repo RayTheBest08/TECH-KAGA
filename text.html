@@ -1,0 +1,331 @@
+
+  <style>
+
+    :root{
+      --bg: #F5F5F0; /* blanc ivoire */
+      --card: #FFFFFF;
+      --accent: #C8A165; /* chêne clair */
+      --primary: #8B5E3C; /* marron noyer */
+      --muted: #A89F91;
+      --glass: rgba(255,255,255,0.6);
+      --shadow: 0 8px 24px rgba(11,10,7,0.08);
+      --radius: 14px;
+    }
+    *{box-sizing:border-box}
+
+    body{
+      
+      font-family: 'Lato', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background:linear-gradient(180deg,var(--bg),#fff);
+      color:#222;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+     
+    }
+
+    .wrap{
+     width:100%;
+     
+    
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+      margin-bottom:24px;
+    }
+    .brand{
+      display:flex;flex-direction:column;
+    }
+    .brand h1{font-family:'Playfair Display', serif;margin:0;font-size:2rem;color:var(--primary);letter-spacing:0.6px}
+    .brand p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+
+    .controls{
+      display:flex;gap:10px;align-items:center
+    }
+    .filter{
+      background:var(--card);padding:8px 12px;border-radius:999px;border:1px solid rgba(0,0,0,0.04);font-weight:600;cursor:pointer;
+      box-shadow:var(--shadow);
+    }
+
+    /* Grid */
+    .gallery{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:18px;
+      margin-top:20px;
+    }
+    @media (max-width:992px){.gallery{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:640px){.gallery{grid-template-columns:repeat(1,1fr)}}
+
+    .card{
+      position:relative;overflow:hidden;border-radius:12px;background:linear-gradient(180deg,rgba(0,0,0,0.02),transparent);
+      transform:translateZ(0);backface-visibility:hidden;will-change:transform,opacity;
+      transition:transform .45s cubic-bezier(.2,.9,.3,1),box-shadow .25s ease;
+      cursor:pointer;
+    }
+    .card:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 20px 40px rgba(11,10,7,0.12)}
+
+    .card img{
+      width:100%;height:320px;object-fit:cover;display:block;transition:transform .6s ease;transform-origin:center center;
+    }
+    .card:hover img{transform:scale(1.08) rotate(-0.7deg)}
+
+    .overlay{
+      position:absolute;left:0;right:0;bottom:0;padding:16px;background:linear-gradient(180deg,transparent,rgba(0,0,0,0.45));color:#fff;
+      display:flex;justify-content:space-between;align-items:end;gap:12px;pointer-events:none
+    }
+    .overlay .meta{font-size:14px;font-weight:700}
+    .overlay .tag{font-size:12px;background:var(--accent);padding:6px 8px;border-radius:8px;color:#fff;font-weight:700;opacity:0.95}
+
+    /* subtle entrance animation */
+    .card[data-index]{opacity:0;transform:translateY(18px) scale(.995)}
+    .card.show{opacity:1;transform:none;transition:transform .6s cubic-bezier(.2,.9,.3,1),opacity .5s ease}
+
+    /* Lightbox */
+    .lightbox{
+      position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,6,6,0.6);z-index:1200;opacity:0;pointer-events:none;transition:opacity .28s ease;
+    }
+    .lightbox.open{opacity:1;pointer-events:auto}
+    .lb-content{
+      max-width:1100px;width:95%;max-height:85vh;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.02));border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center;box-shadow:0 30px 80px rgba(3,3,3,0.45);
+      transform:translateY(20px);transition:transform .35s cubic-bezier(.2,.9,.3,1),opacity .28s ease;opacity:0
+    }
+    .lightbox.open .lb-content{transform:none;opacity:1}
+    .lb-img{flex:1;min-width:300px;max-height:75vh;display:flex;align-items:center;justify-content:center}
+    .lb-img img{max-width:100%;max-height:75vh;border-radius:10px;object-fit:contain}
+    .lb-meta{width:320px;padding:12px;background-color: #F5F5F0; border-radius:10px;box-shadow:var(--shadow)}
+    .lb-meta h3{font-family:'Playfair Display',serif;margin:4px 0 6px;font-size:22px;color:var(--primary)}
+    .lb-meta p{margin:0 0 12px;color:#333;line-height:1.5}
+    .lb-actions{display:flex;gap:8px;align-items:center ;justify-content: center;}
+   .lightbox .btns{background:var(--primary);color:#fff;padding:8px 12px;border-radius:10px;border:none;font-weight:700;cursor:pointer ; text-decoration: none;}
+    .lightbox .btn.ghost{background:transparent;color:var(--primary);border:1px solid rgba(0,0,0,0.06)}
+
+    .lightbox .top-btn{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:10px;border:none;background:var(--glass);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;cursor:pointer}
+    .lightbox .top-btn.right{left:auto;right:8px}
+   .lightbox .top-btn svg{width:18px;height:18px;opacity:0.9}
+
+    .close-btn{position:absolute;right:12px;top:12px;background:transparent;border:none;color:#fff;font-size:22px;cursor:pointer}
+
+
+    /* small helper for animations delays */
+    .card[data-delay="0"]{transition-delay:0s}
+    .card[data-delay="1"]{transition-delay:.06s}
+    .card[data-delay="2"]{transition-delay:.12s}
+    .card[data-delay="3"]{transition-delay:.18s}
+    .card[data-delay="4"]{transition-delay:.24s}
+    .card[data-delay="5"]{transition-delay:.30s}
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>AYOUB DECOR</h1>
+        <p>Nos réalisations • Galerie inspirante</p>
+      </div>
+      <div class="controls">
+        <div class="filter" id="filterAll">Tout afficher</div>
+        <div class="filter" data-filter="interieur">Intérieur</div>
+        <div class="filter" data-filter="meuble">Meuble</div>
+        <div class="filter" data-filter="finition">Finition</div>
+      </div>
+    </header>
+
+    <main>
+      <section class="gallery" id="gallery">
+        <!-- ajouts des cartes ici  avec js -->
+      </section>
+
+    </main>
+
+  </div>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="lb-content" role="dialog" aria-modal="true" aria-label="Agrandissement image">
+      <button class="top-btn left" id="prevBtn" title="Image précédente"> 
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <div class="lb-img"><img id="lbImage" src="" alt="Aperçu"></div>
+
+      <div class="lb-meta">
+        <h3 id="lbTitle">Titre du projet</h3>
+        <p id="lbDesc">Description courte du projet. Matériaux, finitions et concept.</p>
+        <div class="lb-actions">
+          <button class="btns" id="visitBtn"> <a href="#contact" class="btn">contactez-nous</a></button>
+          <!-- <button class="btn ghost" id="downloadBtn">contactez-nous</button> -->
+        </div>
+      </div>
+
+      <button class="top-btn right" id="nextBtn" title="Image suivante">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <button class="close-btn" id="closeLb" title="Fermer">✕</button>
+    </div>
+  </div>
+
+  <script>
+    //Données des réalisations (remplace par vos vraies images et textes)
+    const items = [
+      {id:1,src:'https://i.pinimg.com/1200x/87/5d/a4/875da4e2dc9b06c6290aa4752cff061a.jpg',title:'Salon bois & lumière',desc:'Création d\'un salon chaleureux avec menuiserie sur mesure.',tag:'interieur'},
+      {id:2,src:'https://i.pinimg.com/736x/c3/60/46/c3604623a68c7d319d06ea2cc3608a4f.jpg',title:'Bibliothèque sur-mesure',desc:'Meuble en noyer pour optimiser un coin lecture.',tag:'meuble'},
+      {id:3,src:'https://www.ayoubdecor.dayal-enterprises.com/wp-content/uploads/2025/09/WhatsApp-Image-2025-07-30-at-14.15.07-3.jpeg',title:'Cuisine contemporaine',desc:'Finitions bois et plan de travail épuré.',tag:'finition'},
+      {id:4,src:'https://i.pinimg.com/736x/ea/63/45/ea634532320b88d6fc819dce3c221ea5.jpg',title:'Chambre cosy',desc:'Têtes de lit sculptées et éclairage d\'ambiance.',tag:'interieur'},
+      {id:5,src:'https://www.ayoubdecor.dayal-enterprises.com/wp-content/uploads/2025/09/WhatsApp-Image-2025-07-30-at-14.18.42.jpeg',title:'Lit sur mesure',desc:'Création d\'un lit sur mesure avec rangement intégré.',tag:'meuble'},
+      {id:6,src:'https://www.illico-travaux.com/wp-content/uploads/2020/05/AdobeStock_214910423-1280x720.jpeg',title:'Finition murale',desc:'Enduit décoratif et patine naturelle.',tag:'finition'},
+      {id:7,src:'https://i.pinimg.com/1200x/fa/cc/95/facc9587004523c103b62f63bca33354.jpg',title:'Rénovation bureau',desc:'Aménagement d\'un bureau moderne et fonctionnel.',tag:'interieur'},
+      {id:8,src:'https://i.pinimg.com/1200x/78/ce/91/78ce9153486cd94dba1ec63db00978c7.jpg',title:'Meuble télé',desc:'Installation d\'un meuble télé sur mesure.',tag:'meuble'},
+      {id:9,src:'https://i.pinimg.com/736x/e9/ad/57/e9ad573254a1a037928aded5359ada80.jpg',title:'Décoration chambre',desc:'Création d\'une ambiance chaleureuse et personnalisée.',tag:'finition'}
+    ];
+
+    const gallery = document.getElementById('gallery');
+
+    function createCard(item, i){
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.setAttribute('data-tag', item.tag);
+      card.setAttribute('data-index', i);
+      card.setAttribute('data-delay', i % 6);
+
+      const img = document.createElement('img');
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.alt = item.title;
+      img.src = item.src;
+
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay';
+
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = item.title;
+
+      const tag = document.createElement('div');
+      tag.className = 'tag';
+      tag.textContent = item.tag;
+
+      overlay.appendChild(meta);
+      overlay.appendChild(tag);
+
+      card.appendChild(img);
+      card.appendChild(overlay);
+
+      // click to open lightbox
+      card.addEventListener('click', ()=> openLightbox(i));
+
+      return card;
+    }
+
+    // Render grid with small staggered animation
+    items.forEach((it,i)=>{
+      const card = createCard(it,i);
+      gallery.appendChild(card);
+      // small timeout to trigger entrance animation
+      setTimeout(()=> card.classList.add('show'), 40 + i*40);
+    });
+
+    // Filtering
+    document.querySelectorAll('.filter').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const f = btn.getAttribute('data-filter');
+        document.querySelectorAll('.filter').forEach(b=>b.style.opacity=0.85);
+        btn.style.opacity=1;
+        filterGrid(f);
+      })
+    });
+    document.getElementById('filterAll').addEventListener('click', ()=>{
+      document.querySelectorAll('.filter').forEach(b=>b.style.opacity=1);
+      filterGrid();
+    });
+
+    function filterGrid(tag){
+      const cards = [...document.querySelectorAll('.card')];
+      cards.forEach(c=>{
+        const t = c.getAttribute('data-tag');
+        if(!tag || tag === t){
+          c.style.display = '';
+          setTimeout(()=> c.classList.add('show'), 10);
+        } else {
+          c.classList.remove('show');
+          setTimeout(()=> c.style.display = 'none', 300);
+        }
+      })
+    }
+
+    // Lightbox logic
+    const lightbox = document.getElementById('lightbox');
+    const lbImage = document.getElementById('lbImage');
+    const lbTitle = document.getElementById('lbTitle');
+    const lbDesc = document.getElementById('lbDesc');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const closeLb = document.getElementById('closeLb');
+    const visitBtn = document.getElementById('visitBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    let current = 0;
+
+    function openLightbox(index){
+      current = index;
+      const item = items[current];
+      lbImage.src = item.src;
+      lbTitle.textContent = item.title;
+      lbDesc.textContent = item.desc;
+      lightbox.classList.add('open');
+      lightbox.setAttribute('aria-hidden','false');
+      // preload neighbours
+      preload(current-1);preload(current+1);
+    }
+    function closeLightbox(){
+      lightbox.classList.remove('open');
+      lightbox.setAttribute('aria-hidden','true');
+    }
+    function showIndex(i){
+      if(i<0) i = items.length-1;
+      if(i>=items.length) i = 0;
+      current = i;
+      const item = items[current];
+      // smooth image swap
+      lbImage.style.opacity = 0;setTimeout(()=>{lbImage.src=item.src;lbTitle.textContent=item.title;lbDesc.textContent=item.desc;lbImage.style.opacity=1},180);
+      preload(current-1);preload(current+1);
+    }
+
+    prevBtn.addEventListener('click', ()=> showIndex(current-1));
+    nextBtn.addEventListener('click', ()=> showIndex(current+1));
+    closeLb.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e)=>{ if(e.target===lightbox) closeLightbox(); });
+
+    // keyboard navigation
+    document.addEventListener('keydown', (e)=>{
+      if(lightbox.classList.contains('open')){
+        if(e.key === 'ArrowLeft') showIndex(current-1);
+        if(e.key === 'ArrowRight') showIndex(current+1);
+        if(e.key === 'Escape') closeLightbox();
+      }
+    });
+
+    // helpers
+    function preload(i){ if(i<0||i>=items.length) return; const im=new Image(); im.src=items[i].src}
+
+    // visit and download (example)
+    visitBtn.addEventListener('click', ()=>{
+      // remplacer par lien réel du projet
+      alert('Ouvrir la page du projet — lien à remplacer.');
+    });
+    downloadBtn.addEventListener('click', ()=>{
+      const a = document.createElement('a'); a.href = items[current].src; a.download = items[current].title.replace(/\s+/g,'_')+'.jpg'; document.body.appendChild(a); a.click(); a.remove();
+    });
+
+    // Accessibility tweak: focus trap when lightbox open (simple)
+    let lastFocused;
+    document.querySelectorAll('.card').forEach((c,idx)=> c.addEventListener('click', ()=>{ lastFocused = document.activeElement; }));
+    lightbox.addEventListener('transitionstart', ()=>{ if(lightbox.classList.contains('open')) document.getElementById('closeLb').focus(); });
+
+  </script>
+</body>
+
